@@ -1,0 +1,40 @@
+---
+title: Integrations
+description: "Install optional peer dependencies only for the integrations you import."
+---
+
+import { Tabs, TabItem, Aside } from "@astrojs/starlight/components";
+
+The core engine (`declarative-logic-flow/core`), schema validator (`declarative-logic-flow/schema`), parity tester (`declarative-logic-flow/contract`), QA exporter (`declarative-logic-flow/qa`), HTTP connector (`declarative-logic-flow/connector`), and CLI Studio work with zero extra peer dependencies.
+
+Install extra packages only when you use one of the integrations below:
+
+<Tabs>
+  <TabItem label="MySQL 8">
+    ```sh
+    bun add mysql2
+    ```
+
+    Import from `declarative-logic-flow/mysql` to read facts directly from MySQL JSON columns or store versioned flows with `MySqlStorageAdapter` (`ensureTables()` provisions the four standard tables).
+  </TabItem>
+  <TabItem label="React Studio">
+    ```sh
+    bun add react react-dom @xyflow/react elkjs lucide-react class-variance-authority clsx tailwind-merge \
+      @radix-ui/react-dialog @radix-ui/react-popover @radix-ui/react-select @radix-ui/react-slider \
+      @radix-ui/react-slot @radix-ui/react-tabs @radix-ui/react-tooltip
+    ```
+
+    Import `<LogicStudio />` (and optionally `<StudioToaster />`) from `declarative-logic-flow/react` to embed the visual editor in your React admin app.
+  </TabItem>
+  <TabItem label="MCP / AI">
+    ```sh
+    bun add @modelcontextprotocol/sdk @modelcontextprotocol/ext-apps
+    ```
+
+    Import from `declarative-logic-flow/mcp` to run a Streamable HTTP `/mcp` or `stdio` server with `/llms.txt`, `/openapi.json`, and OAuth 2.1 discovery.
+  </TabItem>
+</Tabs>
+
+<Aside type="caution">
+  When exposing `declarative-logic-flow/connector` or `declarative-logic-flow/mcp` over HTTP, configure your `authenticate` guard or bearer token verifier (`logic_flow_read` / `logic_flow_write` scopes) before deploying beyond `localhost`.
+</Aside>

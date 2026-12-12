@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "bun run docs:sync && astro build && bun run demos:copy",
+    "build": "astro build && bun run demos:copy",
     "build:docs": "astro build",
     "preview": "astro preview",
     "docs:sync": "bun scripts/sync-docs.ts",

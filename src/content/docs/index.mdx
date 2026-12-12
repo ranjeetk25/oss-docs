@@ -1,14 +1,14 @@
 ---
 title: Ranjeet Kumar Open Source
-description: Portable TypeScript libraries for declarative logic flows and schema-driven data grids.
+description: Setup and usage guides for declarative-logic-flow and @ranjeetk25/schema-grid.
 template: splash
 hero:
-  tagline: Production-ready TypeScript packages for declarative state-flow/decision engines and schema-driven Airtable-style data grids.
+  tagline: Practical TypeScript libraries for declarative business rules and Airtable-style data grids.
   actions:
     - text: declarative-logic-flow
       link: /logic-flow/
       icon: right-arrow
-    - text: Schema Grid (6 Packages)
+    - text: Schema Grid
       link: /schema-grid/
       variant: secondary
     - text: Live Storybooks
@@ -21,24 +21,24 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
 ## Packages
 
 <CardGrid>
-  <Card title="declarative-logic-flow (v0.2.6)" icon="rocket">
-    Portable, declarative state-flow and decision-matrix engine with MySQL 8 JSON adapters, shadcn/ui visual studio, bulk property/combinatorial testing, QA spec export, and MCP + OpenAPI 3.1 AI authoring.
+  <Card title="declarative-logic-flow" icon="rocket">
+    Define rules, decision tables, deadlines, and multi-step flows in JSON—run them anywhere in TypeScript, edit them in the visual Studio, and test them against legacy code.
 
-    [Get started →](/logic-flow/) · [API Reference →](/logic-flow/api/)
+    [Setup & Quick Start →](/logic-flow/)
   </Card>
-  <Card title="@ranjeetk25/schema-grid (v0.4.1)" icon="seti:grid">
-    Schema-driven Airtable-style data grid across 6 packages: `core`, `io`, `server` (Drizzle/MySQL), `ag-grid` (Community-only), `ui-mantine`, and `ui-shadcn`.
+  <Card title="Schema Grid" icon="seti:grid">
+    Describe your columns once as a typed schema to get an Airtable-style grid on AG Grid Community, complete with Mantine or shadcn/ui editors and an optional Drizzle/MySQL backend.
 
-    [Explore all 6 packages →](/schema-grid/) · [AG Grid binding →](/schema-grid/ag-grid/)
+    [Setup & Quick Start →](/schema-grid/)
   </Card>
-  <Card title="Live Mantine Storybook" icon="laptop">
-    Interactive component explorer for `@ranjeetk25/schema-grid-ag-grid` and `@ranjeetk25/schema-grid-ui-mantine`.
+  <Card title="Mantine Live Demo" icon="laptop">
+    Try Schema Grid with Mantine v8 editors, filter builder, column panel, and cell color rules in your browser.
 
-    [Open Mantine demos →](/demos/mantine/)
+    [Open Mantine Storybook →](/demos/mantine/)
   </Card>
-  <Card title="Live shadcn/ui Storybook" icon="puzzle">
-    Interactive component explorer for `@ranjeetk25/schema-grid-ui-shadcn` (Radix + Tailwind v4).
+  <Card title="shadcn/ui Live Demo" icon="puzzle">
+    Try Schema Grid with Radix + Tailwind CSS v4 components in your browser.
 
-    [Open shadcn/ui demos →](/demos/shadcn/)
+    [Open shadcn/ui Storybook →](/demos/shadcn/)
   </Card>
 </CardGrid>

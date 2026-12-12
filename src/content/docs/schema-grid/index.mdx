@@ -1,63 +1,110 @@
 ---
-title: Schema Grid Overview
-description: Schema-driven, Airtable-style data grid across 6 packages on AG Grid Community.
+title: Setup & Quick Start
+description: "Install Schema Grid with Mantine or shadcn/ui and render your first Airtable-style data grid."
 ---
 
-import { Tabs, TabItem } from "@astrojs/starlight/components";
+import { Steps, Tabs, TabItem, Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Schema Grid is a schema-driven, Airtable-style data grid built as a thin layer over **AG Grid Community**—no AG Grid Enterprise license required. You describe columns once as a typed schema (field types, options, formulas, per-role permissions), and get editing, filtering, sorting, grouping, range selection, clipboard, fill handle, undo/redo, CSV/XLSX import/export, and a Drizzle/MySQL backend.
+Schema Grid gives you an Airtable-style data grid on **AG Grid Community**—no AG Grid Enterprise license needed. Describe your columns once as a typed schema to get editing, filtering, sorting, grouping, range selection, copy/paste, fill handle, undo/redo, and CSV/XLSX import & export.
 
-## Packages (`v0.4.1`)
+## How It Works
 
-All 6 packages share a single synchronized version via Changesets:
+1. **Schema (`GridSchema`)** — Declares columns, field types, formulas, and role permissions.
+2. **Data Source (`DataSource`)** — Connects the grid to an in-memory array or your Drizzle/MySQL API.
+3. **UI Kit** — Choose **Mantine v8** or **shadcn/ui** for editors, filter builders, and toolbars.
 
-| Package | Purpose | Guide |
+## Getting Started
+
+<Steps>
+
+1. **Install packages for your UI kit**
+
+   <Tabs>
+     <TabItem label="Mantine v8">
+       ```sh
+       bun add @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-mantine \
+         ag-grid-community ag-grid-react @mantine/core @mantine/hooks @mantine/dates dayjs react react-dom zod
+       ```
+     </TabItem>
+     <TabItem label="shadcn/ui (Radix + Tailwind v4)">
+       ```sh
+       bun add @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-shadcn \
+         ag-grid-community ag-grid-react react react-dom zod
+       ```
+     </TabItem>
+   </Tabs>
+
+   <Aside type="tip">
+     Add `@ranjeetk25/schema-grid-io` if your users need CSV or `.xlsx` file import/export.
+   </Aside>
+
+2. **Render the full Workbench (Recommended)**
+
+   `<SchemaGridWorkbench>` gives you the grid plus a complete toolbar (saved views, filter builder, group-by, search, undo/redo, column builder, and import/export):
+
+   ```tsx
+   import "@mantine/core/styles.css";
+   import "@mantine/dates/styles.css";
+   import { createGridClient } from "@ranjeetk25/schema-grid-ag-grid";
+   import { SchemaGridWorkbench } from "@ranjeetk25/schema-grid-ui-mantine";
+
+   const leads = createGridClient({ baseUrl: "/api/grid", gridId: "leads" });
+
+   export function LeadsPage({ user }: { user: { id: string; roles: string[] } }) {
+     return (
+       <div style={{ height: "100dvh" }}>
+         <SchemaGridWorkbench client={leads} user={user} title="Leads" />
+       </div>
+     );
+   }
+   ```
+
+3. **Or render `<SchemaGrid>` standalone**
+
+   Use `<SchemaGrid>` directly when you already have your own page layout:
+
+   ```tsx
+   import { SchemaGrid, createHttpDataSource } from "@ranjeetk25/schema-grid-ag-grid";
+   import { createDefaultRegistry } from "@ranjeetk25/schema-grid-core/field-types";
+   import { createMantineUiRegistry } from "@ranjeetk25/schema-grid-ui-mantine/editors";
+
+   const registry = createDefaultRegistry();
+   const uiRegistry = createMantineUiRegistry({ fieldTypes: registry });
+   const dataSource = createHttpDataSource({ baseUrl: "/api/grid" });
+
+   <SchemaGrid
+     schema={schema}
+     dataSource={dataSource}
+     registry={registry}
+     uiRegistry={uiRegistry}
+     user={{ id: "u1", roles: ["admin"] }}
+   />;
+   ```
+
+</Steps>
+
+## Essential `<SchemaGrid>` Props
+
+| Prop | Required | Purpose |
 |---|---|---|
-| `@ranjeetk25/schema-grid-core` | Schema, field types, filters, formulas, wire contract (zero UI deps) | [Core →](/schema-grid/core/) |
-| `@ranjeetk25/schema-grid-io` | CSV/XLSX import & export, zero-dep TSV clipboard | [Import / Export →](/schema-grid/io/) |
-| `@ranjeetk25/schema-grid-server` | Drizzle/MySQL data source, permissions, change feed, HTTP adapters | [Server →](/schema-grid/server/) |
-| `@ranjeetk25/schema-grid-ag-grid` | `<SchemaGrid>` & `useSchemaGrid` on AG Grid Community | [AG Grid →](/schema-grid/ag-grid/) |
-| `@ranjeetk25/schema-grid-ui-mantine` | Mantine v8 editors, filter/column builders, `<SchemaGridWorkbench>` | [UI Kits →](/schema-grid/ui-kits/) |
-| `@ranjeetk25/schema-grid-ui-shadcn` | shadcn/ui (Radix + Tailwind v4) editors & `<SchemaGridWorkbench>` | [UI Kits →](/schema-grid/ui-kits/) |
+| `schema` | Yes | Column definitions, field types, formulas, and permissions |
+| `dataSource` | Yes | In-memory or HTTP data source |
+| `user` | Yes | Current `{ id, roles }` used for permission checks |
+| `mode` | No | `"client"` (default) or `"server"` (infinite scroll; keep fixed after mount) |
+| `uiRegistry` | No | Mantine or shadcn/ui cell editors and renderers |
+| `view` / `onViewChange` | No | Controlled saved view state (filters, sorts, column widths, color rules) |
 
-## Quick Start (Mantine)
+## Next Steps
 
-<Tabs>
-  <TabItem label="bun">
-    ```sh
-    bun add @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-mantine \
-      ag-grid-community ag-grid-react @mantine/core @mantine/hooks @mantine/dates dayjs zod
-    ```
-  </TabItem>
-  <TabItem label="npm">
-    ```sh
-    npm install @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-mantine \
-      ag-grid-community ag-grid-react @mantine/core @mantine/hooks @mantine/dates dayjs zod
-    ```
-  </TabItem>
-</Tabs>
-
-```tsx
-import "@mantine/core/styles.css";
-import "@mantine/dates/styles.css";
-import { SchemaGrid, createHttpDataSource } from "@ranjeetk25/schema-grid-ag-grid";
-import { createDefaultRegistry } from "@ranjeetk25/schema-grid-core/field-types";
-import { createMantineUiRegistry } from "@ranjeetk25/schema-grid-ui-mantine/editors";
-
-const registry = createDefaultRegistry();
-const uiRegistry = createMantineUiRegistry({ fieldTypes: registry });
-const dataSource = createHttpDataSource({ baseUrl: "/api/grid" });
-
-<SchemaGrid
-  schema={schema}
-  dataSource={dataSource}
-  registry={registry}
-  uiRegistry={uiRegistry}
-  user={user}
-/>;
-```
-
-## Live Interactive Storybooks
-
-* [Mantine Storybook →](/demos/mantine/)
-* [shadcn/ui Storybook →](/demos/shadcn/)
+<CardGrid>
+  <LinkCard
+    title="Client, Server & Import/Export"
+    description="Set up an in-memory data source, Drizzle/MySQL API, or CSV/XLSX import & export."
+    href="/schema-grid/guides/"
+  />
+  <LinkCard
+    title="Live Demos"
+    description="Try Mantine v8 and shadcn/ui Storybooks directly in your browser."
+    href="/schema-grid/demos/"
+  />
+</CardGrid>

@@ -1,72 +1,104 @@
 ---
-title: declarative-logic-flow
-description: Portable, declarative state-flow & decision-matrix engine with MySQL 8 JSON adapters, visual Studio, QA export, and MCP authoring.
+title: Setup & Quick Start
+description: "Install declarative-logic-flow, evaluate a flow in TypeScript, or launch the visual Studio."
 ---
 
-import { Tabs, TabItem } from "@astrojs/starlight/components";
+import { Steps, Tabs, TabItem, Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-`declarative-logic-flow` is a portable, declarative state-flow & decision-matrix engine (`v0.2.6`) with zero-DOM/zero-Node core evaluation, MySQL 8 JSON adapters, a visual shadcn/ui Studio, bulk property/combinatorial contract testing, QA spec exporters, and MCP + OAuth 2.1 + OpenAPI 3.1 AI authoring.
+`declarative-logic-flow` lets you model business rules, decision tables, deadline calculations, and multi-step flows as portable JSON—and run them identically in Node, Bun, or the browser.
 
-## Install
+## How It Works
 
-<Tabs>
-  <TabItem label="bun">
-    ```sh
-    bun add declarative-logic-flow zod
-    ```
-  </TabItem>
-  <TabItem label="npm">
-    ```sh
-    npm install declarative-logic-flow zod
-    ```
-  </TabItem>
-</Tabs>
+Every flow has three building blocks:
 
-## Quick Start
+1. **Fact Catalog** — Declares your inputs (`req.*`, `db.*`), types, and timezones.
+2. **Flow Document** — Defines your rules, conditions, and outputs (in JSON or via the visual Studio).
+3. **Evaluator** — Runs the flow deterministically with a snapshot and clock.
 
-```ts
-import { evaluateFlowWithOutput, defineFactCatalog } from "declarative-logic-flow/core";
-import { LogicDocumentSchema } from "declarative-logic-flow/schema";
-import { z } from "zod";
-import flowJson from "./examples/deadline.flow.json";
-import catalogJson from "./examples/deadline.catalog.json";
+## Getting Started
 
-const flow = LogicDocumentSchema.parse(flowJson);
-const catalog = defineFactCatalog(catalogJson);
-const outcome = z.object({
-  rule: z.enum(["MIT", "FALLBACK"]),
-  deadline: z.string().nullable(),
-});
+<Steps>
 
-const result = evaluateFlowWithOutput(
-  flow,
-  {
-    snapshot: { db: {}, req: { applicationAt: "2026-11-25 23:30:00", deadlineDays: "5" } },
-    clock: { nowIso: "2026-12-01T00:00:00Z" },
-  },
-  outcome,
-  catalog,
-);
+1. **Install the package**
 
-if (result.status === "completed") {
-  console.log(result.outcome); // { rule: "MIT", deadline: "2026-11-30T18:29:59.999Z" }
-}
-```
+   <Tabs>
+     <TabItem label="bun">
+       ```sh
+       bun add declarative-logic-flow zod
+       ```
+     </TabItem>
+     <TabItem label="npm">
+       ```sh
+       npm install declarative-logic-flow zod
+       ```
+     </TabItem>
+     <TabItem label="pnpm">
+       ```sh
+       pnpm add declarative-logic-flow zod
+       ```
+     </TabItem>
+   </Tabs>
 
-## CLI (`logic-flow`)
+2. **Define a catalog and evaluate a flow**
 
-The package ships the `logic-flow` binary (`./dist/cli.js`) with standalone Studio assets:
+   ```ts
+   import { evaluateFlowWithOutput, defineFactCatalog } from "declarative-logic-flow/core";
+   import { LogicDocumentSchema } from "declarative-logic-flow/schema";
+   import { z } from "zod";
+   import flowJson from "./examples/deadline.flow.json";
+   import catalogJson from "./examples/deadline.catalog.json";
 
-```sh
-npx logic-flow test examples/deadline.flow.json --catalog examples/deadline.catalog.json
-npx logic-flow studio --dir flows/ --catalog fee-deadline.catalog.json --write
-```
+   const flow = LogicDocumentSchema.parse(flowJson);
+   const catalog = defineFactCatalog(catalogJson);
 
-## Supported Logic Types
+   const outcomeSchema = z.object({
+     rule: z.enum(["MIT", "FALLBACK"]),
+     deadline: z.string().nullable(),
+   });
 
-1. Stateless conditional branching (`branch`) and N-dimensional Decision Tables (`FIRST`, `UNIQUE`, `COLLECT`, `PRIORITY`).
-2. Composable boolean AST combinators (`all`, `anyGroup`, `not`) bounded by `MAX_CONDITION_DEPTH = 8`.
-3. Pure derived computations (`compute` with `weightedSum`, `clamp`, `coalesce`, `mapValue`, `dateDiff`).
-4. Stateful multi-step wizards (`step` returning `waiting_for_event` until `event` resumes).
-5. Modular composable subflows (`subflow` with `pinnedLogicHash`, implicit parent→child snapshot inheritance or `isolateInputs: true` with `inputMap`, exit port routing, and cycle protection).
-6. Signed date-based rules (`relativeOffset`, `onCalendarDate`, `beforeDate`, `afterDate`, `dateBetween`).
+   const result = evaluateFlowWithOutput(
+     flow,
+     {
+       snapshot: {
+         db: {},
+         req: { applicationAt: "2026-11-25 23:30:00", deadlineDays: "5" },
+       },
+       clock: { nowIso: "2026-12-01T00:00:00Z" },
+     },
+     outcomeSchema,
+     catalog,
+   );
+
+   if (result.status === "completed") {
+     console.log(result.outcome); // { rule: "MIT", deadline: "2026-11-30T18:29:59.999Z" }
+   }
+   ```
+
+3. **Open the visual Studio locally**
+
+   You can inspect, test, and edit flows in the browser without embedding anything in your app:
+
+   ```sh
+   npx logic-flow studio --dir flows/ --catalog fee-deadline.catalog.json --write
+   ```
+
+   <Aside type="tip">
+     Run `npx logic-flow test examples/deadline.flow.json --catalog examples/deadline.catalog.json` in CI or locally to verify saved scenarios from the command line.
+   </Aside>
+
+</Steps>
+
+## Next Steps
+
+<CardGrid>
+  <LinkCard
+    title="Usage Recipes"
+    description="Compute timezone-aware deadlines, compare flows against legacy code, and manage live versions."
+    href="/logic-flow/usage/"
+  />
+  <LinkCard
+    title="Integrations"
+    description="Add optional peer dependencies for MySQL, React Studio, or MCP AI authoring."
+    href="/logic-flow/integrations/"
+  />
+</CardGrid>

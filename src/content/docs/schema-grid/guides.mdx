@@ -1,0 +1,63 @@
+---
+title: Client, Server & Import/Export
+description: "Set up in-memory data sources, Drizzle/MySQL backends, and CSV/XLSX import & export."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## In-Memory Mode (No Backend)
+
+Prototype or run client-side grids with `createInMemoryDataSource`:
+
+```ts
+import { createInMemoryDataSource } from "@ranjeetk25/schema-grid-core/memory";
+
+const dataSource = createInMemoryDataSource({ schema, rows });
+```
+
+Pass `dataSource` directly to `<SchemaGrid />` with `mode="client"` (the default).
+
+## Drizzle + MySQL Backend
+
+To persist rows, enforce server-side permissions, and stream live changes, install `@ranjeetk25/schema-grid-server`:
+
+```sh
+bun add @ranjeetk25/schema-grid-server drizzle-orm mysql2
+```
+
+Wrap your Drizzle data source in `createGridRouterAdapter` and mount it on Express, Lambda, or any HTTP endpoint:
+
+```ts
+import { createDrizzleDataSource } from "@ranjeetk25/schema-grid-server/drizzle";
+import { createGridRouterAdapter, toExpressHandler } from "@ranjeetk25/schema-grid-server/http";
+
+const grid = createGridRouterAdapter((ctx: { user: { id: string; roles: string[] } }) =>
+  createDrizzleDataSource({
+    db,
+    gridId: "admissions",
+    schema,
+    registry,
+    resolver,
+    user: ctx.user,
+  }),
+);
+
+app.post("/api/grid", toExpressHandler(grid));
+```
+
+On the frontend, point `createHttpDataSource({ baseUrl: "/api/grid" })` (or `createGridClient`) at that route, and pass `mode="server"` if using infinite server-side pagination.
+
+<Aside type="tip">
+  If you use `@ranjeetk25/schema-grid-ui-shadcn`, remember to import `@ranjeetk25/schema-grid-ui-shadcn/styles.css` once in your app entry.
+</Aside>
+
+## CSV & XLSX Import / Export
+
+Install `@ranjeetk25/schema-grid-io`:
+
+```sh
+bun add @ranjeetk25/schema-grid-io
+```
+
+* **`<SchemaGridWorkbench>`:** Import wizard and export dialog work out of the box when `@ranjeetk25/schema-grid-io` is installed.
+* **`<SchemaGrid ref={gridRef}>`:** Call `gridRef.current?.exportCsv()` or `gridRef.current?.exportCurrentView()` from your own toolbar button.

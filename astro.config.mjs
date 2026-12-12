@@ -7,7 +7,7 @@ export default defineConfig({
     starlight({
       title: "Ranjeet Kumar OSS",
       description:
-        "Open-source TypeScript libraries: declarative-logic-flow and @ranjeetk25/schema-grid.",
+        "Setup and usage guides for declarative-logic-flow and @ranjeetk25/schema-grid.",
       social: [
         {
           icon: "github",
@@ -23,32 +23,20 @@ export default defineConfig({
         {
           label: "declarative-logic-flow",
           items: [
-            { label: "Getting Started", slug: "logic-flow" },
-            { label: "Package Subpaths", slug: "logic-flow/subpaths" },
-            {
-              label: "Deadlines & Parity",
-              slug: "logic-flow/deadlines-and-parity",
-            },
-            { label: "Live Releases & MCP", slug: "logic-flow/live-releases" },
-            {
-              label: "API Reference",
-              autogenerate: { directory: "logic-flow/api" },
-            },
+            { label: "Setup & Quick Start", slug: "logic-flow" },
+            { label: "Usage Recipes", slug: "logic-flow/usage" },
+            { label: "Integrations", slug: "logic-flow/integrations" },
           ],
         },
         {
           label: "Schema Grid",
           items: [
-            { label: "Overview (6 Packages)", slug: "schema-grid" },
-            { label: "AG Grid Binding", slug: "schema-grid/ag-grid" },
-            { label: "Core", slug: "schema-grid/core" },
-            { label: "Server (Drizzle / MySQL)", slug: "schema-grid/server" },
-            { label: "Import / Export", slug: "schema-grid/io" },
-            { label: "UI Kits (Mantine & shadcn)", slug: "schema-grid/ui-kits" },
+            { label: "Setup & Quick Start", slug: "schema-grid" },
             {
-              label: "API Reference",
-              autogenerate: { directory: "schema-grid/api" },
+              label: "Client, Server & Import/Export",
+              slug: "schema-grid/guides",
             },
+            { label: "Live Demos", slug: "schema-grid/demos" },
           ],
         },
       ],

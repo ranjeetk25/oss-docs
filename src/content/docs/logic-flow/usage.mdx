@@ -1,0 +1,70 @@
+---
+title: Usage Recipes
+description: "Practical recipes for deadlines, parity testing against legacy code, and live flow releases."
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## Compute Timezone-Aware Deadlines
+
+Use `outputExpressions` on a rule to calculate deadlines relative to a request or database date:
+
+```ts
+const applicationRule = {
+  id: "mit-application-days",
+  when: {
+    op: "all",
+    conditions: [
+      { op: "truthy", fact: "req.applicationAt" },
+      { op: "truthy", fact: "req.deadlineDays" },
+    ],
+  },
+  target: "done",
+  output: { rule: "MIT" },
+  outputExpressions: {
+    deadline: {
+      kind: "dateAdd",
+      fact: "req.applicationAt",
+      days: { kind: "fact", fact: "req.deadlineDays" },
+      timezone: "Asia/Kolkata",
+      endOfDay: true,
+    },
+  },
+};
+```
+
+Other built-in date and fallback expressions:
+* **`nextWeekday`** — Pick a recurring weekday after an anchor date (e.g., the 2nd Friday).
+* **`dateBoundary`** — Get the start or end millisecond of a week or month in the flow's timezone.
+* **`coalesce`** — Fall back to a default value when a fact is missing, nullish, or falsy.
+
+<Aside type="note">
+  Date facts support `offsetPolicy` (`"preserve"` by default, `"ignore"` to treat digits as local time in `storedTimezone`, or `"dayjs"` to match Day.js offset parsing).
+</Aside>
+
+## Verify a Flow Against Legacy Code
+
+Before replacing an existing TypeScript function with a flow, fuzz both side-by-side:
+
+```ts
+import { compareParity, buildCatalogSnapshotArbitrary } from "declarative-logic-flow/contract";
+
+const report = await compareParity({
+  reference: (input, { clock }) => legacyDeadline(input, clock.nowIso),
+  candidate: (input, { clock }) => runFlowDeadline(input, clock),
+  arbitrary: buildCatalogSnapshotArbitrary(flow, catalog),
+  clock: { nowIso: "2026-12-01T12:00:00Z", timezone: "Asia/Kolkata" },
+  seed: 20261201,
+  numRuns: 500,
+});
+```
+
+If a mismatch is found, `report` gives you the smallest counterexample input plus the `seed` and `path` so you can replay it deterministically.
+
+## Serve Versioned Flows in Production
+
+Use `createDynamicLogicRunner` with `MemoryStorageAdapter`, `FileStorageAdapter`, or `MySqlStorageAdapter`:
+
+1. **`saveDraft`** — Save candidate edits without affecting live traffic.
+2. **`publishVersion`** — Validate and create an immutable version.
+3. **`activateVersion`** — Switch live traffic to the published version with an actor and reason.
