@@ -1,0 +1,63 @@
+---
+title: Schema Grid Overview
+description: Schema-driven, Airtable-style data grid across 6 packages on AG Grid Community.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Schema Grid is a schema-driven, Airtable-style data grid built as a thin layer over **AG Grid Community**—no AG Grid Enterprise license required. You describe columns once as a typed schema (field types, options, formulas, per-role permissions), and get editing, filtering, sorting, grouping, range selection, clipboard, fill handle, undo/redo, CSV/XLSX import/export, and a Drizzle/MySQL backend.
+
+## Packages (`v0.4.1`)
+
+All 6 packages share a single synchronized version via Changesets:
+
+| Package | Purpose | Guide |
+|---|---|---|
+| `@ranjeetk25/schema-grid-core` | Schema, field types, filters, formulas, wire contract (zero UI deps) | [Core →](/schema-grid/core/) |
+| `@ranjeetk25/schema-grid-io` | CSV/XLSX import & export, zero-dep TSV clipboard | [Import / Export →](/schema-grid/io/) |
+| `@ranjeetk25/schema-grid-server` | Drizzle/MySQL data source, permissions, change feed, HTTP adapters | [Server →](/schema-grid/server/) |
+| `@ranjeetk25/schema-grid-ag-grid` | `<SchemaGrid>` & `useSchemaGrid` on AG Grid Community | [AG Grid →](/schema-grid/ag-grid/) |
+| `@ranjeetk25/schema-grid-ui-mantine` | Mantine v8 editors, filter/column builders, `<SchemaGridWorkbench>` | [UI Kits →](/schema-grid/ui-kits/) |
+| `@ranjeetk25/schema-grid-ui-shadcn` | shadcn/ui (Radix + Tailwind v4) editors & `<SchemaGridWorkbench>` | [UI Kits →](/schema-grid/ui-kits/) |
+
+## Quick Start (Mantine)
+
+<Tabs>
+  <TabItem label="bun">
+    ```sh
+    bun add @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-mantine \
+      ag-grid-community ag-grid-react @mantine/core @mantine/hooks @mantine/dates dayjs zod
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install @ranjeetk25/schema-grid-core @ranjeetk25/schema-grid-ag-grid @ranjeetk25/schema-grid-ui-mantine \
+      ag-grid-community ag-grid-react @mantine/core @mantine/hooks @mantine/dates dayjs zod
+    ```
+  </TabItem>
+</Tabs>
+
+```tsx
+import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
+import { SchemaGrid, createHttpDataSource } from "@ranjeetk25/schema-grid-ag-grid";
+import { createDefaultRegistry } from "@ranjeetk25/schema-grid-core/field-types";
+import { createMantineUiRegistry } from "@ranjeetk25/schema-grid-ui-mantine/editors";
+
+const registry = createDefaultRegistry();
+const uiRegistry = createMantineUiRegistry({ fieldTypes: registry });
+const dataSource = createHttpDataSource({ baseUrl: "/api/grid" });
+
+<SchemaGrid
+  schema={schema}
+  dataSource={dataSource}
+  registry={registry}
+  uiRegistry={uiRegistry}
+  user={user}
+/>;
+```
+
+## Live Interactive Storybooks
+
+* [Mantine Storybook →](/demos/mantine/)
+* [shadcn/ui Storybook →](/demos/shadcn/)

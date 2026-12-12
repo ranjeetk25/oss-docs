@@ -1,0 +1,44 @@
+---
+title: Ranjeet Kumar Open Source
+description: Portable TypeScript libraries for declarative logic flows and schema-driven data grids.
+template: splash
+hero:
+  tagline: Production-ready TypeScript packages for declarative state-flow/decision engines and schema-driven Airtable-style data grids.
+  actions:
+    - text: declarative-logic-flow
+      link: /logic-flow/
+      icon: right-arrow
+    - text: Schema Grid (6 Packages)
+      link: /schema-grid/
+      variant: secondary
+    - text: Live Storybooks
+      link: /demos/mantine/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Packages
+
+<CardGrid>
+  <Card title="declarative-logic-flow (v0.2.6)" icon="rocket">
+    Portable, declarative state-flow and decision-matrix engine with MySQL 8 JSON adapters, shadcn/ui visual studio, bulk property/combinatorial testing, QA spec export, and MCP + OpenAPI 3.1 AI authoring.
+
+    [Get started →](/logic-flow/) · [API Reference →](/logic-flow/api/)
+  </Card>
+  <Card title="@ranjeetk25/schema-grid (v0.4.1)" icon="seti:grid">
+    Schema-driven Airtable-style data grid across 6 packages: `core`, `io`, `server` (Drizzle/MySQL), `ag-grid` (Community-only), `ui-mantine`, and `ui-shadcn`.
+
+    [Explore all 6 packages →](/schema-grid/) · [AG Grid binding →](/schema-grid/ag-grid/)
+  </Card>
+  <Card title="Live Mantine Storybook" icon="laptop">
+    Interactive component explorer for `@ranjeetk25/schema-grid-ag-grid` and `@ranjeetk25/schema-grid-ui-mantine`.
+
+    [Open Mantine demos →](/demos/mantine/)
+  </Card>
+  <Card title="Live shadcn/ui Storybook" icon="puzzle">
+    Interactive component explorer for `@ranjeetk25/schema-grid-ui-shadcn` (Radix + Tailwind v4).
+
+    [Open shadcn/ui demos →](/demos/shadcn/)
+  </Card>
+</CardGrid>

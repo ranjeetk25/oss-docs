@@ -1,0 +1,15 @@
+---
+title: "@ranjeetk25/schema-grid-io"
+description: "CSV/XLSX import and export plus zero-dependency TSV clipboard utilities."
+---
+
+CSV/XLSX import and export for Schema Grid (browser and Node), plus the zero-dependency TSV clipboard format used by `@ranjeetk25/schema-grid-ag-grid`.
+
+## Subpath Exports
+
+| Subpath | Runtime | Heavy Dependencies | Key Exports |
+|---|---|---|---|
+| `@ranjeetk25/schema-grid-io/import` | Browser + Node | `papaparse`, `exceljs` | `parseFile`, `autoMapColumns`, `validateRows`, `toChangeBatches`, `chunkRows` |
+| `@ranjeetk25/schema-grid-io/export` | Browser + Node | `papaparse`, `exceljs` | `buildExport`, `buildExportBlob`, `buildExportStream`, `exportFileName`, `exportMimeType` |
+| `@ranjeetk25/schema-grid-io/clipboard` | Anywhere | None | `formatForClipboard`, `formatMatrixForClipboard`, `parseClipboard` |
+| `@ranjeetk25/schema-grid-io` | Browser + Node | `papaparse`, `exceljs` | Barrel re-exporting all of the above |

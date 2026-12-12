@@ -1,0 +1,72 @@
+---
+title: declarative-logic-flow
+description: Portable, declarative state-flow & decision-matrix engine with MySQL 8 JSON adapters, visual Studio, QA export, and MCP authoring.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+`declarative-logic-flow` is a portable, declarative state-flow & decision-matrix engine (`v0.2.6`) with zero-DOM/zero-Node core evaluation, MySQL 8 JSON adapters, a visual shadcn/ui Studio, bulk property/combinatorial contract testing, QA spec exporters, and MCP + OAuth 2.1 + OpenAPI 3.1 AI authoring.
+
+## Install
+
+<Tabs>
+  <TabItem label="bun">
+    ```sh
+    bun add declarative-logic-flow zod
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```sh
+    npm install declarative-logic-flow zod
+    ```
+  </TabItem>
+</Tabs>
+
+## Quick Start
+
+```ts
+import { evaluateFlowWithOutput, defineFactCatalog } from "declarative-logic-flow/core";
+import { LogicDocumentSchema } from "declarative-logic-flow/schema";
+import { z } from "zod";
+import flowJson from "./examples/deadline.flow.json";
+import catalogJson from "./examples/deadline.catalog.json";
+
+const flow = LogicDocumentSchema.parse(flowJson);
+const catalog = defineFactCatalog(catalogJson);
+const outcome = z.object({
+  rule: z.enum(["MIT", "FALLBACK"]),
+  deadline: z.string().nullable(),
+});
+
+const result = evaluateFlowWithOutput(
+  flow,
+  {
+    snapshot: { db: {}, req: { applicationAt: "2026-11-25 23:30:00", deadlineDays: "5" } },
+    clock: { nowIso: "2026-12-01T00:00:00Z" },
+  },
+  outcome,
+  catalog,
+);
+
+if (result.status === "completed") {
+  console.log(result.outcome); // { rule: "MIT", deadline: "2026-11-30T18:29:59.999Z" }
+}
+```
+
+## CLI (`logic-flow`)
+
+The package ships the `logic-flow` binary (`./dist/cli.js`) with standalone Studio assets:
+
+```sh
+npx logic-flow test examples/deadline.flow.json --catalog examples/deadline.catalog.json
+npx logic-flow studio --dir flows/ --catalog fee-deadline.catalog.json --write
+```
+
+## Supported Logic Types
+
+1. Stateless conditional branching (`branch`) and N-dimensional Decision Tables (`FIRST`, `UNIQUE`, `COLLECT`, `PRIORITY`).
+2. Composable boolean AST combinators (`all`, `anyGroup`, `not`) bounded by `MAX_CONDITION_DEPTH = 8`.
+3. Pure derived computations (`compute` with `weightedSum`, `clamp`, `coalesce`, `mapValue`, `dateDiff`).
+4. Stateful multi-step wizards (`step` returning `waiting_for_event` until `event` resumes).
+5. Modular composable subflows (`subflow` with `pinnedLogicHash`, implicit parent→child snapshot inheritance or `isolateInputs: true` with `inputMap`, exit port routing, and cycle protection).
+6. Signed date-based rules (`relativeOffset`, `onCalendarDate`, `beforeDate`, `afterDate`, `dateBetween`).

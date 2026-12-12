@@ -1,0 +1,49 @@
+---
+title: "@ranjeetk25/schema-grid-ag-grid"
+description: "AG Grid Community binding for Schema Grid: column compiler, editors, range selection, clipboard, fill handle, and live polling."
+---
+
+Point `@ranjeetk25/schema-grid-ag-grid` at a `GridSchema`, a `DataSource`, and a `GridUser` to compile columns, wire permissions, editing, filtering, client/server row models, range selection, clipboard, fill handle, undo/redo, grouping, and polling inside **AG Grid Community**.
+
+## Install
+
+```sh
+bun add @ranjeetk25/schema-grid-ag-grid ag-grid-community ag-grid-react react react-dom
+# optional, only needed for CSV/XLSX file export:
+bun add @ranjeetk25/schema-grid-io
+```
+
+## Quick Start
+
+```tsx
+import { SchemaGrid } from "@ranjeetk25/schema-grid-ag-grid";
+
+<SchemaGrid
+  schema={schema}
+  dataSource={dataSource}
+  user={{ id: "u1", roles: ["admin"] }}
+/>;
+```
+
+Or use the headless hook `useSchemaGrid` to render `AgGridReact` directly:
+
+```tsx
+import { AgGridReact } from "ag-grid-react";
+import { useSchemaGrid } from "@ranjeetk25/schema-grid-ag-grid";
+
+function MyGrid() {
+  const { gridProps } = useSchemaGrid({ schema, dataSource, user });
+  return <AgGridReact {...gridProps} />;
+}
+```
+
+## Subpath Exports
+
+* `@ranjeetk25/schema-grid-ag-grid` — `SchemaGrid`, `useSchemaGrid`, `createHttpDataSource`, `compileColumns`, `createDefaultUiRegistry`, `createSchemaGridTheme`, `exportCsv`, `exportCurrentView`.
+* `@ranjeetk25/schema-grid-ag-grid/editors` — Built-in Community cell editors & popup editor helper (`createPopupEditor`).
+* `@ranjeetk25/schema-grid-ag-grid/filters` — Custom Community column filters & color filter helpers.
+* `@ranjeetk25/schema-grid-ag-grid/sync` — Polling & live change-feed synchronization.
+
+## Enterprise-Free Guarantee
+
+This package imports **only** AG Grid Community modules explicitly via `SCHEMA_GRID_CLIENT_MODULES` and `SCHEMA_GRID_INFINITE_MODULES` (`src/agModules.ts`), enforced in CI by `test/noEnterprise.test.ts`.
